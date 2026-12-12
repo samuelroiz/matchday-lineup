@@ -11,6 +11,20 @@ test('team sheet sizes match Instagram post and story', () => {
 });
 
 for (const size of Object.keys(TEAM_SHEET_SIZES)) {
+  test(`${size}: sparse starters are packed while keeping their shirt numbers`, () => {
+    const L = layoutTeamSheet(size);
+    const ctx = new MockCtx({ width: L.width, height: L.height });
+    drawTeamSheet(ctx, size, { match: normalizeMatch({ opponent: 'Rivals' }), slots: {
+      3: { player: { id: 'a', name: 'Alice Smith' } },
+      9: { player: { id: 'b', name: 'Bob Jones' } },
+    }, coaches: [] });
+    const cards = ctx.texts.filter((t) => ['3', '9'].includes(t.text));
+    assert.deepEqual(cards.map((t) => t.text), ['3', '9']);
+    assert.ok(cards[0].x >= L.cards[1].x && cards[0].x < L.cards[1].x + L.cards[1].w);
+    assert.ok(cards[1].x >= L.cards[2].x && cards[1].x < L.cards[2].x + L.cards[2].w);
+    assert.ok(!ctx.texts.some((t) => t.text === 'TBC'));
+  });
+
   test(`${size}: 15 cards and 8 bench entries fit without overlapping`, () => {
     const L = layoutTeamSheet(size);
     const boxes = [L.header, ...STARTER_SLOTS.map((s) => L.cards[s]), L.bench];

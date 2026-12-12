@@ -179,11 +179,11 @@ test('the C and VC badges are drawn on the right team sheet cards; coaches liste
   assert.ok(inCard(c[0], 2), 'C on shirt 2');
   assert.equal(vc.length, 1);
   assert.ok(inCard(vc[0], 3), 'VC on shirt 3');
-  // Only #16 is on the bench: empty replacement spots are left out, empty starting shirts keep TBC.
+  // Only #16 is on the bench; empty shirts are left out.
   const b = L.bench;
   const inBench = texts.filter((t) => t.x >= b.x && t.x <= b.x + b.w && t.y >= b.y && t.y <= b.y + b.h && t.t !== 'REPLACEMENTS');
   assert.deepEqual(inBench.map((t) => t.t), ['16', 'D. Fonoti']);
-  assert.ok(texts.some((t) => t.t === 'TBC' && t.y < b.y), 'empty starting shirts still say TBC');
+  assert.ok(!texts.some((t) => t.t === 'TBC' && t.y < b.y), 'empty starting shirts are omitted');
   assert.ok(texts.some((t) => t.t === 'COACHES'));
   assert.ok(texts.some((t) => t.t === 'Dana Whitfield (Head coach)  ·  Ray Nakamura (Forwards coach)'));
 });

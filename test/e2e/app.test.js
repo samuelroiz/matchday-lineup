@@ -89,6 +89,12 @@ test('add players with Serious and Fun photos', async () => {
   // Saving an empty form is refused in-page, not with a browser alert.
   await page.click('#add-player');
   await page.waitForSelector('dialog[open]');
+  await page.click('dialog [data-show-all="false"]');
+  assert.equal(await page.$$eval('dialog input[name^="show-"]:checked', (els) => els.length), 0);
+  await page.click('dialog input[name=show-height]');
+  assert.equal(await page.$$eval('dialog input[name^="show-"]:checked', (els) => els.length), 1);
+  await page.click('dialog [data-show-all="true"]');
+  assert.equal(await page.$$eval('dialog input[name^="show-"]:checked', (els) => els.length), 4);
   await page.click('dialog [data-action=save]');
   const err = await page.$eval('dialog .err[data-for=name]', (e) => e.textContent);
   assert.match(err, /required/);
@@ -116,7 +122,7 @@ test('add players with Serious and Fun photos', async () => {
   assert.deepEqual(alex.hidden, ['Weight']);
 });
 
-test('pick a match, with a warning when a player is picked twice', async () => {
+test('picking a player again moves them to the new shirt', async () => {
   await page.click('[data-tab=match]');
   await page.click('#new-match');
   await page.waitForSelector('#match-form:not([hidden])');
@@ -129,10 +135,11 @@ test('pick a match, with a warning when a player is picked twice', async () => {
   await page.select('select[data-slot="3"]', ids['Chris Mbeki']);
   // Picked into 17 with 16 empty, so the bench packs him into 16.
   await page.select('select[data-slot="17"]', ids['Alex Ortega']);
-  await page.waitForSelector('#dup-warning:not([hidden])');
-  assert.match(await page.$eval('#dup-warning', (e) => e.textContent), /Alex Ortega is picked twice: shirts 1 and 16/);
-  await page.select('select[data-slot="16"]', '');
-  await page.waitForSelector('#dup-warning[hidden]');
+  assert.equal(await page.$eval('select[data-slot="1"]', (e) => e.value), '');
+  assert.equal(await page.$eval('select[data-slot="16"]', (e) => e.value), ids['Alex Ortega']);
+  assert.equal(await page.$eval('#dup-warning', (e) => e.hidden), true);
+  await page.select('select[data-slot="1"]', ids['Alex Ortega']);
+  assert.equal(await page.$eval('select[data-slot="16"]', (e) => e.value), '');
 
   await page.waitForFunction(() => document.querySelector('#save-status').dataset.state === 'saved');
   assert.match(await page.$eval('#match-list', (e) => e.textContent), /vs Santa Monica/);

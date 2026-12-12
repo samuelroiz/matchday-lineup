@@ -168,7 +168,7 @@ export function visibleStats(p, units = 'imperial') {
   };
   add('height', formatHeight(p.heightCm, units));
   add('weight', formatWeight(p.weightKg, units));
-  add('years', Number.isFinite(p.years) ? (p.years === 0 ? 'New' : p.years) : null);
+  add('years', Number.isFinite(p.years) ? (p.years === 0 ? 'Rookie' : p.years) : null);
   add('caps', Number.isFinite(p.caps) ? p.caps : null);
   return out;
 }

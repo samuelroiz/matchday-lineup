@@ -279,6 +279,9 @@ function fillPlayerForm(form, p) {
   f.years.value = p?.years ?? '';
   f.caps.value = p?.caps ?? '';
   for (const k of STAT_KEYS) f[`show-${k}`].checked = p ? p.show[k] !== false : true;
+  for (const button of $$('[data-show-all]', form)) button.addEventListener('click', () => {
+    for (const k of STAT_KEYS) f[`show-${k}`].checked = button.dataset.showAll === 'true';
+  });
 }
 
 async function openPlayerForm(existing = null) {
@@ -921,8 +924,15 @@ function bindMatchForm() {
     if (!m) return;
     if (e.target.matches('select[data-slot]')) {
       const slot = Number(e.target.dataset.slot);
+      let benchChanged = BENCH_SLOTS.includes(slot);
+      if (e.target.value) for (const other of ALL_SLOTS) {
+        if (other !== slot && m.selection[other] === e.target.value) {
+          m.selection[other] = null;
+          if (BENCH_SLOTS.includes(other)) benchChanged = true;
+        }
+      }
       m.selection[slot] = e.target.value || null;
-      if (BENCH_SLOTS.includes(slot)) packReplacements(m, slot);
+      if (benchChanged) packReplacements(m, slot);
     } else if (e.target.matches('select[data-role]')) {
       // One captain, one vice-captain, never the same player.
       setLeader(m, e.target.dataset.role, e.target.value || null);

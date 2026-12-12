@@ -13,6 +13,11 @@ import { normalizePlayer } from '../../js/model.js';
 
 const fixture = (name) => fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
 
+test('Rookie and New both import as zero years', () => {
+  const plan = planImport([['Name', 'Years'], ['Alice', 'Rookie'], ['Bob', 'New']], []);
+  assert.deepEqual(plan.add.map(({ player }) => player.years), [0, 0]);
+});
+
 // ---------- CSV ----------
 
 test('CSV: quotes, doubled quotes, commas inside quotes, CRLF and a BOM', () => {

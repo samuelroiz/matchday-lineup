@@ -189,10 +189,10 @@ export function undoDate(text) {
   return s;
 }
 
-/** Whole-number cell (years, caps). "New" counts as 0 years. */
+/** Whole-number cell (years, caps). "New" and "Rookie" count as zero. */
 function parseCount(text) {
   const s = tidy(text).toLowerCase().replace(/\s*(years?|yrs?|caps?|seasons?)$/, '');
-  if (s === 'new') return { value: 0 };
+  if (s === 'new' || s === 'rookie') return { value: 0 };
   const n = num(s);
   if (!Number.isInteger(n)) return { error: `"${tidy(text)}" should be a whole number.` };
   return { value: n };
@@ -286,7 +286,7 @@ export function showValue(field, value, units = 'imperial') {
   if (field === 'heightCm') return formatHeight(value, units);
   if (field === 'weightKg') return formatWeight(value, units);
   if (field === 'positions') return value.length ? value.join(', ') : '—';
-  if (field === 'years' && value === 0) return 'New'; // as the squad cards and video show it
+  if (field === 'years' && value === 0) return 'Rookie'; // as the squad cards and video show it
   return String(value);
 }
 

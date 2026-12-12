@@ -210,10 +210,11 @@ export function drawTeamSheet(ctx, sizeKey, data, st = SHEET_STYLE) {
   ctx.save();
   drawBackground(ctx, L.width, L.height, st);
   drawHeader(ctx, L.header, data, st);
-  for (const slot of STARTER_SLOTS) {
+  const picked = STARTER_SLOTS.filter((slot) => data.slots[slot]?.player);
+  picked.forEach((slot, i) => {
     const entry = data.slots[slot];
-    drawCard(ctx, L.cards[slot], slot, entry, st, data.photoStyle, leaderBadge(data.match, entry?.player?.id));
-  }
+    drawCard(ctx, L.cards[STARTER_SLOTS[i]], slot, entry, st, data.photoStyle, leaderBadge(data.match, entry.player.id));
+  });
   drawBench(ctx, L.bench, data, st);
   const benchEmpty = !BENCH_SLOTS.some((slot) => data.slots[slot]?.player);
   drawCoachesLine(ctx, { ...L.coaches, y: benchEmpty ? L.coaches.yNoBench : L.coaches.y }, data, st);

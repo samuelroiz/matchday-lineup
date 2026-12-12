@@ -44,7 +44,7 @@ test('stat visibility defaults to shown and respects toggles', () => {
   assert.deepEqual(p.show, { height: true, weight: false, years: true, caps: true });
   const keys = visibleStats(p, 'metric').map((s) => s.key);
   assert.deepEqual(keys, ['height', 'years', 'caps']);
-  assert.equal(visibleStats(valid({ years: 0 })).find((s) => s.key === 'years').value, 'New');
+  assert.equal(visibleStats(valid({ years: 0 })).find((s) => s.key === 'years').value, 'Rookie');
 });
 
 test('feet/inches and pounds convert both ways', () => {
